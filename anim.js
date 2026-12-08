@@ -66,7 +66,8 @@ function side(x,s){
  const sh=at(s.hip,s.torso,48),far=p=>[p[0]-3,p[1]-2];
  const L1=limb(s.hip,s.l1,36,36),L2=limb(s.hip,s.l2,36,36),A1=limb(sh,s.a1,25,25),A2=limb(sh,s.a2,25,25);
  const lying=Math.abs(s.torso)>140;
- const foot=L=>x.toe?[L[2],x.toe]:x===X.flex||x===X.flexs||x===X.flexp||x===X.prancha?[L[2],[L[2][0]-2,L[2][1]+8]]:[L[2],[L[2][0]+10,L[2][1]+1]];
+ const shin=L=>Math.atan2(L[2][1]-L[1][1],L[2][0]-L[1][0])/R;
+ const foot=L=>x.footA?[L[2],at(L[2],s.fa,12)]:x.perp?[L[2],at(L[2],shin(L)-90,10)]:x.toe?[L[2],x.toe]:x===X.flex||x===X.flexs||x===X.flexp||x===X.prancha?[L[2],[L[2][0]-2,L[2][1]+8]]:[L[2],[L[2][0]+10,L[2][1]+1]];
  let o=(x.prop||'')+line(A2.map(far),'far')+line(L2,'far')+line(foot(L2),'far');
  if(x.db==='end2')o+=plate(far(A2[2]));
  o+=line([s.hip,sh],'torso')+head(at(sh,lying?180:s.torso,lying?16:17))+line(L1,'near')+line(foot(L1),'near')+line(A1,'halo')+line(A1,'near arm');
@@ -76,6 +77,7 @@ function side(x,s){
  if(x.db==='goblet')o+=bell([h[0]+3,h[1]],90);
  if(x.db==='one')o+=bell(h,Math.atan2(h[1]-A1[1][1],h[0]-A1[1][0])/R);
  if(x.db==='hip')o+=plate([s.hip[0],s.hip[1]-11]);
+ if(x.extra)o+=x.extra({sh,hip:s.hip,hand:h,knee:L1[1],ankle:L1[2],toe:foot(L1)[1]});
  return o;
 }
 function front(x,s,clock){
@@ -128,5 +130,47 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 document.addEventListener('click',e=>{const el=e.target.closest('.demo');if(el)el.dataset.paused=el.dataset.paused?'':'1'});
-return {html,paint};
+return {html,paint,setup:()=>Anim.gym(X,{P,F,leg,stand,hang,at,down3,lift,pull})};
 })();
+
+// ===== Academia =====
+// (as poses são registradas por Anim.setup no fim deste arquivo)
+Anim.gym=(X,{P,F,leg,stand,hang,at,down3,lift,pull})=>{
+ const dot=(p,r)=>`<circle class="db" cx="${p[0]}" cy="${p[1]}" r="${r}"/><circle class="pin" cx="${p[0]}" cy="${p[1]}" r="3"/>`;
+ const path=d=>`<path class="prop" d="${d}"/>`;
+ const cable=(x,y)=>j=>`<path class="rope" d="M${x} ${y}L${j.hand}"/>`+dot(j.hand,5);
+ const seat=path('M72 120H122M96 120V154M78 120L72 62');
+ const back=j=>dot([j.sh[0]-5,j.sh[1]+3],13);
+ const ankle=dx=>j=>dot([j.ankle[0]+dx[0],j.ankle[1]+dx[1]],7);
+ const sit=(l,a=F(95,60))=>P([95,112],-95,l,l,a,a);
+ const rack=F(108,-58);
+ X.g_agach={...down3,A:stand(rack),B:P([90,112],-55,leg(114,152),leg(108,152),rack,rack),extra:back};
+ X.g_pantp={...X.pant,db:'',A:{...X.pant.A,a1:rack,a2:rack},B:{...X.pant.B,a1:rack,a2:rack},extra:back};
+ X.g_rdl={...X.stiff,db:'',extra:j=>dot(j.hand,13)};
+ X.g_desm=X.desenv;X.g_bulg=X.bulg;X.g_rem1=X.rem1;X.g_rosca=X.rosca;
+ X.g_ext={...lift,perp:true,prop:seat,A:sit(F(0,92)),B:sit(F(0,6)),extra:ankle([0,0])};
+ X.g_flexc={...pull,perp:true,prop:seat,A:sit(F(-3,4)),B:sit(F(0,112)),extra:ankle([-2,2])};
+ X.g_pants={...lift,toe:[142,146],prop:seat+path('M138 148h26v6h-26z'),A:sit(leg(128,147)),B:sit(leg(131,134)),
+  extra:j=>`<rect class="db" x="${j.knee[0]-12}" y="${j.knee[1]-13}" width="20" height="8" rx="3"/>`};
+ const row=a=>P([80,118],-86,leg(142,128),leg(142,128),a,a);
+ X.g_remb={...pull,perp:true,prop:path('M60 126H104M82 126V154M152 108L148 146'),A:row(F(18,2)),B:row(F(118,4)),extra:cable(186,92)};
+ const pd=a=>P([110,114],-100,F(0,90),F(0,90),a,a);
+ X.g_pux={...pull,prop:path('M92 122H130M111 122V154'),A:pd(F(-68,-76)),B:pd(F(82,-70)),extra:cable(124,-22)};
+ const kn=(t,a)=>P([105,116],t,F(90,180),F(90,180),a,a);
+ X.g_abd={...lift,l:['Enrole','Segure','Volte em 3 s',''],perp:true,A:kn(-80,F(25,-100)),B:kn(-18,F(87,-38)),extra:cable(180,-22)};
+ const lp=(x,y,fa)=>({...P([80,128],-145,leg(x,y),leg(x,y),F(100,25),F(100,25)),fa});
+ const plat=j=>{const a=at(j.toe,-135,18),b=at(j.toe,45,22);return `<path class="bell" d="M${a}L${b}"/>`};
+ X.g_leg={...down3,perp:true,prop:path('M32 106L86 140M60 124V154'),A:lp(130,86,-130),B:lp(108,106,-130),extra:plat};
+ X.g_pantl={...lift,l:['Empurre','Segure','Volte em 3 s',''],footA:true,prop:path('M32 106L86 140M60 124V154'),A:lp(128,88,-115),B:lp(128,88,-52),extra:plat};
+ const bench=path('M62 132H142M74 132V154M130 132V154');
+ const press=a=>P([128,124],182,leg(160,152),leg(156,152),a,a);
+ X.g_supino={...down3,db:'end2',prop:bench,A:press(F(-92,-90)),B:press(F(62,-88))};
+ const inc=a=>P([118,128],-148,leg(152,152),leg(148,152),a,a);
+ X.g_supi={...down3,db:'end2',prop:path('M66 108L122 138H142M96 126V154'),A:inc(F(-92,-90)),B:inc(F(68,-84))};
+ const th=(h,t)=>P(h,t,leg(150,152),leg(146,152),{to:[h[0]+3,h[1]-9],k:1},{to:[h[0]+3,h[1]-9],k:1});
+ X.g_pelv={...lift,prop:path('M40 124H70M46 124V154M64 124V154'),A:th([107,145],214),B:th([116,119],181),extra:j=>dot([j.hip[0],j.hip[1]-9],13)};
+ const prone=s=>P([110,122],0,F(180,s),F(180,s),F(95,55),F(95,55));
+ X.g_flexm={...pull,l:['Puxe','Aperte','Volte em 3 s',''],perp:true,prop:path('M68 131H166M82 131V154M150 131V154'),A:prone(182),B:prone(290),extra:ankle([0,0])};
+ X.g_tric={...lift,l:['Empurre','Segure','Volte em 3 s',''],A:stand(F(96,-35)),B:stand(F(94,86)),extra:cable(142,-22)};
+};
+Anim.setup();

@@ -43,3 +43,10 @@ nav .on{color:var(--on);font-weight:700}nav .on i{background:var(--pc)}
 .demo .bell{fill:var(--ter);stroke:var(--ter);stroke-width:4}.demo .bell rect{stroke:none}
 .demo .prop,.demo .floor{fill:none;stroke:var(--sec);stroke-width:4;stroke-linecap:round}
 .demo .rope{fill:none;stroke:var(--ter);stroke-width:3}
+.chart text{fill:var(--sec);font-size:9px}.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke:var(--p);stroke-width:2;stroke-linejoin:round}
+.chart .dot{fill:var(--p);stroke:var(--card);stroke-width:2}.chart .bar{fill:var(--p)}
+.chart .hit{fill:transparent;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 2px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+nav i{width:52px}
