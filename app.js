@@ -85,14 +85,14 @@ treino(){
 <div class="chips">${['A','B','C'].map(x=>`<button class="chip ${x===day?'on':''}" data-day="${x}">Treino ${x}</button>`).join('')}</div>
 <div class="card"><h2>Aquecimento · 5 min</h2><small>Marcha no lugar, círculos de braço e quadril, 10 agachamentos e 8 flexões inclinadas.</small></div>`+
  W[day].map(e=>{const[id,name,,min,max,type,,rest,tip]=e,s=suggest(e);
- return `<div class="card"><h2>${name}</h2><small>${d.ex[id].length} x ${min}-${max}${type==='t'?' segundos':' repetições'}</small><br>
+ return `<div class="card"><h2>${name}</h2>${Anim.html(id,name)}<small>${d.ex[id].length} x ${min}-${max}${type==='t'?' segundos':' repetições'}</small><br>
 <span class="load">${loadText(type,s.load)}</span> <small>${s.why}</small>
 ${d.ex[id].map((x,i)=>`<div class="set" data-ex="${id}" data-i="${i}" data-rest="${rest}"><small>${i+1}</small>
 ${type==='b'||type==='t'?'<small>corpo</small>':`<select aria-label="Anilhas em kg">${steps(type).map(k=>`<option value="${k}" ${k===x.load?'selected':''}>${k} kg</option>`).join('')}</select>`}
 <input type="number" inputmode="numeric" min="0" placeholder="${type==='t'?'seg':'reps'}" value="${esc(x.reps)}">
 <button class="ok ${x.ok?'on':''}" aria-label="Concluir série">✓</button></div>`).join('')}
 <details><summary>Como fazer</summary><small>${tip}</small></details></div>`}).join('')+
- `<div class="card"><h2>Corda</h2><small>${on} s pulando / ${off} s descansando · ${n} rodadas. Só pule se não houver dor no pé ou no joelho.</small>
+ `<div class="card"><h2>Corda</h2>${Anim.html('corda','Corda')}<small>${on} s pulando / ${off} s descansando · ${n} rodadas. Só pule se não houver dor no pé ou no joelho.</small>
 <button class="btn tonal full" id="rope">Iniciar cronômetro</button></div>
 <button class="btn full" id="finish">Concluir treino ${day}</button>`;
 },
